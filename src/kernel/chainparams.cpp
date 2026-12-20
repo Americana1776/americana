@@ -171,6 +171,7 @@ public:
         bech32_hrp = "amr";
         silent_payments_hrp = "asp";
 
+        vSeeds.emplace_back("seed.americanachain.com."); // A records point at the launch seed nodes
         vFixedSeeds.clear(); // TODO: add Americana fixed seed nodes before launch
 
         fDefaultConsistencyChecks = false;

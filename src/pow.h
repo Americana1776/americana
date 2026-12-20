@@ -6,6 +6,7 @@
 #ifndef BITCOIN_POW_H
 #define BITCOIN_POW_H
 
+#include <arith_uint256.h>
 #include <consensus/params.h>
 
 #include <cstdint>
@@ -26,7 +27,18 @@ class arith_uint256;
  */
 std::optional<arith_uint256> DeriveTarget(unsigned int nBits, uint256 pow_limit);
 
+/** Americana: ASERT half-life. Difficulty doubles (or halves) for every 2 hours the chain runs ahead of (or behind) schedule. */
+static constexpr int64_t ASERT_HALF_LIFE{2 * 60 * 60};
+/** Americana: a block more than this many seconds after its parent may use the minimum difficulty. */
+static constexpr int64_t ASERT_STALL_RESCUE_SECONDS{24 * 60 * 60};
+
+/** ASERT target calculation (Americana; aserti3-2d as used by Bitcoin Cash). */
+arith_uint256 CalculateASERT(const arith_uint256& refTarget, int64_t nPowTargetSpacing, int64_t nTimeDiff,
+                            int64_t nHeightDiff, const arith_uint256& powLimit, int64_t nHalfLife);
+
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params&);
+/** Bitcoin's original 2016-block retarget (no longer used by Americana's consensus). */
+unsigned int GetNextWorkRequiredLegacy(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params&);
 unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params&);
 
 /** Check whether a block hash satisfies the proof-of-work requirement specified by nBits */
