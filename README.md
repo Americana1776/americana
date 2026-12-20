@@ -1,79 +1,35 @@
-Bitcoin Core integration/staging tree
-=====================================
+# Americana (AMRC)
 
-https://bitcoincore.org
+Americana is a fork of [Bitcoin Core](https://github.com/bitcoin/bitcoin). It keeps Bitcoin's rules (10-minute blocks, a starting reward of 50 that halves every 210,000 blocks) with two main changes:
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+- **Scrypt proof of work** (N=1024, r=1, p=1, as in Litecoin) in place of SHA-256d. Block IDs are still SHA-256d.
+- **A permanent tail reward**: once halvings would take the block reward below 1 AMRC, it stays at **1 AMRC per block forever** (about 52,560 AMRC a year).
 
-What is Bitcoin Core?
----------------------
+It also has its own genesis blocks, network magic, ports (P2P 7933, RPC 7932 on mainnet) and address prefixes (`A…`, `a…`, `amr1…`). The programs are named `americanad`, `americana-cli`, `americana-wallet` and so on, and the default data folder is `~/.americana` (`~/Library/Application Support/Americana` on macOS).
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+This repository is Bitcoin Core's history up to commit `19128e8b`, with Americana's changes as the commits on top.
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+## Build
 
-License
--------
+Americana builds the same way as Bitcoin Core. See [doc/build-unix.md](doc/build-unix.md), [doc/build-osx.md](doc/build-osx.md) or [doc/build-windows.md](doc/build-windows.md) for the dependencies (CMake, a C++ compiler, Boost, libevent).
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/license/MIT.
+```bash
+cmake -B build -DBUILD_TESTS=OFF
+cmake --build build -j$(nproc)      # on macOS: -j$(sysctl -n hw.ncpu)
+```
 
-Development Process
--------------------
+The programs end up in `build/bin`. To try it on a private test chain (regtest halves every 150 blocks, so the tail reward shows up quickly):
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+```bash
+build/bin/americanad -regtest -daemon
+build/bin/americana-cli -regtest createwallet w
+ADDR=$(build/bin/americana-cli -regtest getnewaddress)
+build/bin/americana-cli -regtest generatetoaddress 1000 $ADDR
+build/bin/americana-cli -regtest getblockstats 1000 '["subsidy"]'   # 100000000 = 1 AMRC
+```
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+Bitcoin Core's own unit and functional tests still expect Bitcoin's hashes, rewards and program names, so many of them fail on Americana for now.
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+## License and credit
 
-Testing
--------
-
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
-
-### Automated Testing
-
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
-
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
-
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
-
-### Manual Quality Assurance (QA) Testing
-
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+Americana is built on Bitcoin Core, by the Bitcoin Core developers, and is released under the MIT license. See [COPYING](COPYING). Bitcoin Core's full commit history is kept in this repository, and its original README is in [doc/README-bitcoin-core.md](doc/README-bitcoin-core.md).
