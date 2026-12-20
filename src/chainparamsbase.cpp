@@ -55,6 +55,9 @@ std::string GetSignetDataDir(const ArgsManager& args)
 }
 
 /**
+ * Americana: RPC ports are one below the P2P ports (7933, 17933, 47933, 37933, 17944)
+ * so they never clash with Bitcoin's RPC ports (8332, 18332, 48332, 38332, 18443).
+ *
  * Port numbers for incoming Tor connections (8334, 18334, 38334, 48334, 18445) have
  * been chosen arbitrarily to keep ranges of used ports tight.
  */
@@ -62,15 +65,15 @@ std::unique_ptr<CBaseChainParams> CreateBaseChainParams(const ArgsManager& args,
 {
     switch (chain) {
     case ChainType::MAIN:
-        return std::make_unique<CBaseChainParams>("", 8332);
+        return std::make_unique<CBaseChainParams>("", 7932);
     case ChainType::TESTNET:
-        return std::make_unique<CBaseChainParams>("testnet3", 18332);
+        return std::make_unique<CBaseChainParams>("testnet3", 17932);
     case ChainType::TESTNET4:
-        return std::make_unique<CBaseChainParams>("testnet4", 48332);
+        return std::make_unique<CBaseChainParams>("testnet4", 47932);
     case ChainType::SIGNET:
-        return std::make_unique<CBaseChainParams>(GetSignetDataDir(args), 38332);
+        return std::make_unique<CBaseChainParams>(GetSignetDataDir(args), 37932);
     case ChainType::REGTEST:
-        return std::make_unique<CBaseChainParams>("regtest", 18443);
+        return std::make_unique<CBaseChainParams>("regtest", 17943);
     }
     AssertUnreachable();
 }
