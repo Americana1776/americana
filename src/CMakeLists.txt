@@ -449,3 +449,11 @@ endif()
 if(BUILD_FUZZ_BINARY)
   add_subdirectory(test/fuzz)
 endif()
+
+# Americana: build the programs as americanad, americana-cli, americana-wallet, ...
+foreach(target IN ITEMS bitcoin bitcoind bitcoin-node bitcoin-cli bitcoin-tx bitcoin-util bitcoin-wallet bitcoin-chainstate)
+  if(TARGET ${target})
+    string(REPLACE "bitcoin" "americana" output_name ${target})
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME ${output_name})
+  endif()
+endforeach()
