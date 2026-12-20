@@ -58,6 +58,10 @@ public:
 
     uint256 GetHash() const;
 
+    /** Americana: proof-of-work hash = scrypt(N=1024,r=1,p=1) of the 80-byte header.
+     *  GetHash() (double SHA-256) is still the block's identifier. */
+    uint256 GetPoWHash() const;
+
     NodeSeconds Time() const
     {
         return NodeSeconds{std::chrono::seconds{nTime}};

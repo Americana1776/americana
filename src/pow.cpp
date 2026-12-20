@@ -6,6 +6,7 @@
 #include <pow.h>
 
 #include <arith_uint256.h>
+#include <algorithm>
 #include <chain.h>
 #include <primitives/block.h>
 #include <uint256.h>
@@ -47,6 +48,21 @@ unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHead
     return CalculateNextWorkRequired(pindexLast, pindexFirst->GetBlockTime(), params);
 }
 
+/**
+ * Americana: target * timespan can exceed 256 bits because the Scrypt powLimit
+ * (~2^236) is much easier than Bitcoin's, and up to 4 * two weeks (< 2^23 s) is
+ * multiplied in. Shift the target down first and back up afterwards (as Litecoin does).
+ */
+static arith_uint256 ScaleTarget(arith_uint256 target, int64_t numerator, int64_t denominator)
+{
+    const int shift = std::max(0, int(target.bits()) + 23 - 255);
+    target >>= shift;
+    target *= numerator;
+    target /= denominator;
+    target <<= shift;
+    return target;
+}
+
 unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params& params)
 {
     if (params.fPowNoRetargeting)
@@ -75,8 +91,7 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
         bnNew.SetCompact(pindexLast->nBits);
     }
 
-    bnNew *= nActualTimespan;
-    bnNew /= params.nPowTargetTimespan;
+    bnNew = ScaleTarget(bnNew, nActualTimespan, params.nPowTargetTimespan);
 
     if (bnNew > bnPowLimit)
         bnNew = bnPowLimit;
@@ -101,8 +116,7 @@ bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t heig
         // Calculate the largest difficulty value possible:
         arith_uint256 largest_difficulty_target;
         largest_difficulty_target.SetCompact(old_nbits);
-        largest_difficulty_target *= largest_timespan;
-        largest_difficulty_target /= params.nPowTargetTimespan;
+        largest_difficulty_target = ScaleTarget(largest_difficulty_target, largest_timespan, params.nPowTargetTimespan);
 
         if (largest_difficulty_target > pow_limit) {
             largest_difficulty_target = pow_limit;
@@ -117,8 +131,7 @@ bool PermittedDifficultyTransition(const Consensus::Params& params, int64_t heig
         // Calculate the smallest difficulty value possible:
         arith_uint256 smallest_difficulty_target;
         smallest_difficulty_target.SetCompact(old_nbits);
-        smallest_difficulty_target *= smallest_timespan;
-        smallest_difficulty_target /= params.nPowTargetTimespan;
+        smallest_difficulty_target = ScaleTarget(smallest_difficulty_target, smallest_timespan, params.nPowTargetTimespan);
 
         if (smallest_difficulty_target > pow_limit) {
             smallest_difficulty_target = pow_limit;

@@ -5,7 +5,9 @@
 
 #include <primitives/block.h>
 
+#include <crypto/scrypt.h>
 #include <hash.h>
+#include <streams.h>
 #include <tinyformat.h>
 
 #include <memory>
@@ -14,6 +16,15 @@
 uint256 CBlockHeader::GetHash() const
 {
     return (HashWriter{} << *this).GetHash();
+}
+
+uint256 CBlockHeader::GetPoWHash() const
+{
+    DataStream ss{};
+    ss << *this;
+    uint256 pow_hash;
+    scrypt_1024_1_1_256(UCharCast(ss.data()), ss.size(), pow_hash.begin());
+    return pow_hash;
 }
 
 std::string CBlock::ToString() const
