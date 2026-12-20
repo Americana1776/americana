@@ -11,7 +11,7 @@ This repository is Bitcoin Core's history up to commit `19128e8b`, with American
 
 ## Build
 
-Americana builds the same way as Bitcoin Core. See [doc/build-unix.md](doc/build-unix.md), [doc/build-osx.md](doc/build-osx.md) or [doc/build-windows.md](doc/build-windows.md) for the dependencies (CMake, a C++ compiler, Boost, libevent).
+Americana builds the same way as Bitcoin Core. See [doc/build-unix.md](doc/build-unix.md), [doc/build-osx.md](doc/build-osx.md) or [doc/build-windows.md](doc/build-windows.md) for the dependencies (CMake, a C++ compiler, Boost, capnp).
 
 ```bash
 cmake -B build -DBUILD_TESTS=OFF
